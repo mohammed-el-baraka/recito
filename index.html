@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recito — Scan Receipts. Track Expenses. 100% Offline.</title>
+  <meta name="description" content="Recito is a clean, minimal, 100% offline Android receipt & expense scanner powered by on-device OCR. Zero API keys, zero accounts, zero ads.">
+  <style>
+    :root {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --text: #0F172A;
+      --muted: #64748B;
+      --border: #E2E8F0;
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --slate: #0F172A;
+      --shadow: 0 20px 45px rgba(15, 23, 42, 0.08);
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0F172A;
+        --surface: #1E293B;
+        --surface-soft: #0B1120;
+        --text: #F8FAFC;
+        --muted: #94A3B8;
+        --border: #334155;
+        --emerald-soft: rgba(16, 185, 129, 0.16);
+        --shadow: 0 24px 55px rgba(2, 6, 23, 0.45);
+      }
+    }
+
+    [data-theme="dark"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-soft: #0B1120;
+      --text: #F8FAFC;
+      --muted: #94A3B8;
+      --border: #334155;
+      --emerald-soft: rgba(16, 185, 129, 0.16);
+      --shadow: 0 24px 55px rgba(2, 6, 23, 0.45);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+      color: var(--text);
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.4px;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .nav-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .nav-link:hover { color: var(--emerald); }
+
+    .theme-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 48px;
+      align-items: center;
+      padding: 44px 0 64px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald);
+    }
+
+    h1 {
+      font-size: clamp(34px, 5vw, 52px);
+      line-height: 1.08;
+      letter-spacing: -1.4px;
+      font-weight: 800;
+      margin-bottom: 18px;
+    }
+
+    h1 span { color: var(--emerald); }
+
+    .lead {
+      font-size: 18px;
+      color: var(--muted);
+      margin-bottom: 28px;
+      max-width: 520px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .play-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--slate);
+      color: #FFFFFF;
+      border: 1px solid #334155;
+      padding: 12px 20px;
+      border-radius: 14px;
+      text-decoration: none;
+      box-shadow: var(--shadow);
+    }
+
+    .play-badge small {
+      display: block;
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.9px;
+      color: #94A3B8;
+      line-height: 1.1;
+    }
+
+    .play-badge strong {
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    .secondary-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 13px 18px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .secondary-btn:hover { border-color: var(--emerald); }
+
+    .mockup {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 28px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .mockup-card {
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 18px;
+      margin-bottom: 14px;
+    }
+
+    .mockup-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.8px;
+      color: var(--muted);
+    }
+
+    .mockup-total {
+      font-size: 30px;
+      font-weight: 800;
+      margin: 4px 0 12px;
+      letter-spacing: -0.6px;
+    }
+
+    .bar {
+      height: 8px;
+      border-radius: 99px;
+      overflow: hidden;
+      display: flex;
+      gap: 2px;
+    }
+
+    .bar span:nth-child(1) { flex: 46; background: #10B981; }
+    .bar span:nth-child(2) { flex: 24; background: #3B82F6; }
+    .bar span:nth-child(3) { flex: 18; background: #F59E0B; }
+    .bar span:nth-child(4) { flex: 12; background: #8B5CF6; }
+
+    .receipt-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      background: var(--surface);
+    }
+
+    .receipt-item:last-child { margin-bottom: 0; }
+    .receipt-name { font-weight: 700; font-size: 14px; }
+    .receipt-meta { font-size: 12px; color: var(--muted); }
+    .receipt-price { font-weight: 700; font-size: 14px; color: var(--emerald); }
+
+    .features {
+      padding: 20px 0 72px;
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .feature-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+    }
+
+    .feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: var(--emerald-soft);
+      color: var(--emerald);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      margin-bottom: 14px;
+    }
+
+    .feature-card h3 {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .feature-card p {
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    footer a {
+      color: var(--text);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    footer a:hover { color: var(--emerald); }
+
+    @media (max-width: 860px) {
+      .hero { grid-template-columns: 1fr; padding-top: 24px; }
+      .features { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 540px) {
+      .features { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <svg viewBox="0 0 1024 1024" width="34" height="34" aria-hidden="true">
+          <rect width="1024" height="1024" rx="224" fill="#0F172A"/>
+          <path d="M312 206 H712 A32 32 0 0 1 744 238 V778 L700 744 L656 778 L612 744 L568 778 L512 744 L456 778 L412 744 L368 778 L324 744 L280 778 V238 A32 32 0 0 1 312 206 Z" fill="#FFFFFF"/>
+          <rect x="352" y="286" width="188" height="28" rx="14" fill="#CBD5E1"/>
+          <rect x="352" y="346" width="280" height="22" rx="11" fill="#E2E8F0"/>
+          <rect x="212" y="502" width="600" height="24" rx="12" fill="#10B981"/>
+        </svg>
+        <span>Recito</span>
+      </a>
+      <div class="nav-actions">
+        <a class="nav-link" href="privacy.html">Privacy Policy</a>
+        <button class="theme-btn" type="button" onclick="toggleTheme()" aria-label="Toggle theme">Theme</button>
+      </div>
+    </header>
+
+    <section class="hero">
+      <div>
+        <div class="badge"><span class="dot"></span> 100% On-Device &amp; Offline</div>
+        <h1>Scan receipts.<br>Track expenses.<br><span>Keep your privacy.</span></h1>
+        <p class="lead">
+          Recito turns paper receipts into clean monthly expense history in seconds — powered by on-device OCR with zero accounts, zero ads, and zero cloud uploads.
+        </p>
+        <div class="cta-row">
+          <a class="play-badge" href="#features">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M4 3.5L14.5 12L4 20.5V3.5Z" fill="#10B981"/>
+              <path d="M14.5 12L18.5 8.8L20.8 10.1C21.7 10.6 21.7 13.4 20.8 13.9L18.5 15.2L14.5 12Z" fill="#34D399"/>
+            </svg>
+            <div>
+              <small>Coming Soon on</small>
+              <strong>Google Play</strong>
+            </div>
+          </a>
+          <a class="secondary-btn" href="privacy.html">Read Privacy Policy</a>
+        </div>
+      </div>
+
+      <div class="mockup" aria-label="Recito app preview">
+        <div class="mockup-card">
+          <div class="mockup-label">TOTAL SPENT THIS MONTH</div>
+          <div class="mockup-total">1,480.50 MAD</div>
+          <div class="bar"><span></span><span></span><span></span><span></span></div>
+        </div>
+        <div class="receipt-item">
+          <div>
+            <div class="receipt-name">Marjane Market</div>
+            <div class="receipt-meta">Dec 16 • Food</div>
+          </div>
+          <div class="receipt-price">248.50 MAD</div>
+        </div>
+        <div class="receipt-item">
+          <div>
+            <div class="receipt-name">Shell Station</div>
+            <div class="receipt-meta">Dec 14 • Transport</div>
+          </div>
+          <div class="receipt-price">180.00 MAD</div>
+        </div>
+        <div class="receipt-item">
+          <div>
+            <div class="receipt-name">Corner Espresso</div>
+            <div class="receipt-meta">Dec 12 • Food</div>
+          </div>
+          <div class="receipt-price">28.00 MAD</div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <div class="feature-card">
+        <div class="feature-icon">⚡</div>
+        <h3>On-Device OCR</h3>
+        <p>Reads merchant, total, and date automatically using Google ML Kit right on your phone.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>100% Offline</h3>
+        <p>Zero internet permission, zero API keys, zero accounts. Your receipts never leave your device.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📄</div>
+        <h3>PDF &amp; CSV Export</h3>
+        <p>Export clean monthly PDF expense reports or spreadsheet-ready CSV files with one tap.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">✨</div>
+        <h3>Calm &amp; Minimal</h3>
+        <p>No clutter, no ads, no onboarding walls. Open the app, tap +, and save in two seconds.</p>
+      </div>
+    </section>
+
+    <footer>
+      <span>© 2026 Recito. Built for privacy-first expense tracking.</span>
+      <span><a href="privacy.html">Privacy Policy</a></span>
+    </footer>
+  </div>
+
+  <script>
+    function toggleTheme() {
+      const root = document.documentElement;
+      const current = root.getAttribute('data-theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const next = current ? (current === 'dark' ? 'light' : 'dark') : (prefersDark ? 'light' : 'dark');
+      root.setAttribute('data-theme', next);
+    }
+  </script>
+</body>
+</html>
